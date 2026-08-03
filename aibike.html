@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musik — Игровой клуб</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: #131b2e;
+            --surface-glass: rgba(19, 27, 46, 0.7);
+            --primary: #00f0ff;
+            --secondary: #ff007f;
+            --accent: #7000ff;
+            --text-main: #f0f4f8;
+            --text-muted: #94a3b8;
+            --border-color: rgba(0, 240, 255, 0.2);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Утилиты */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bg-color);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.6);
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 4px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        /* Навигация */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            position: pointer;
+        }
+
+        .nav-link:hover, .nav-link:focus-visible {
+            color: var(--primary);
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 30px;
+            height: 20px;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: var(--text-main);
+            position: absolute;
+            transition: var(--transition);
+        }
+
+        .hamburger span:nth-child(1) { top: 0; }
+        .hamburger span:nth-child(2) { top: 9px; }
+        .hamburger span:nth-child(3) { top: 18px; }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg);
+            top: 9px;
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg);
+            top: 9px;
+        }
+
+        /* Первый экран */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            background: radial-gradient(circle at 70% 30%, rgba(112, 0, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(0, 240, 255, 0.1) 0%, transparent 40%);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .hero-content h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .hero-visual {
+            position: relative;
+            height: 400px;
+            background: var(--surface-color);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-visual::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: pulse-glow 4s ease-in-out infinite alternate;
+        }
+
+        .cyber-badge {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            z-index: 1;
+            text-align: center;
+        }
+
+        /* Заголовки секций */
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: clamp(2rem, 3vw, 2.8rem);
+            text-transform: uppercase;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* О проекте (Атмосфера) */
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .about-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px 30px;
+            transition: var(--transition);
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .about-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .about-card p {
+            color: var(--text-muted);
+        }
+
+        /* Преимущества */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 25px;
+            background: var(--surface-glass);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--secondary);
+            line-height: 1;
+        }
+
+        .feature-text h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-text p {
+            color: var(--text-muted);
+        }
+
+        /* Интерактив: Зоны клуба */
+        .zones-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .zones-tabs {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .zone-tab {
+            padding: 25px 30px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+
+        .zone-tab:hover, .zone-tab.active {
+            color: var(--text-main);
+            background: rgba(0, 240, 255, 0.05);
+            border-left-color: var(--primary);
+        }
+
+        .zone-content {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .zone-panel {
+            display: none;
+        }
+
+        .zone-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .zone-panel h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .zone-panel p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .zone-features {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .zone-features li {
+            color: var(--text-main);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .zone-features li::before {
+            content: '⚡';
+            color: var(--secondary);
+        }
+
+        /* FAQ */
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .faq-item {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 20px 25px;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .faq-question:hover {
+            color: var(--primary);
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.5rem;
+            color: var(--secondary);
+            transition: var(--transition);
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 25px;
+            color: var(--text-muted);
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            padding: 0 25px 20px 25px;
+        }
+
+        /* Контакты / Местоположение */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 50px;
+        }
+
+        .contacts-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .contacts-info p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+        }
+
+        .contact-item span {
+            color: var(--primary);
+        }
+
+        .map-mockup {
+            background: var(--bg-color);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 300px;
+            overflow: hidden;
+        }
+
+        .map-visual-center {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .map-visual-center h4 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .map-visual-center p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Подвал */
+        footer {
+            background: #070a12;
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Анимации */
+        @keyframes pulse-glow {
+            0% { transform: scale(1); opacity: 0.2; }
+            100% { transform: scale(1.2); opacity: 0.4; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Медиа-запросы */
+        @media (max-width: 968px) {
+            .hero-grid, .features-grid, .about-grid, .contacts-grid, .zones-container {
+                grid-template-columns: 1fr;
+            }
+
+            .zones-tabs {
+                flex-direction: row;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                overflow-x: auto;
+            }
+
+            .zone-tab {
+                border-left: none;
+                border-bottom: 4px solid transparent;
+                white-space: nowrap;
+            }
+
+            .zone-tab:hover, .zone-tab.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--primary);
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background: var(--bg-color);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 30px;
+                transition: var(--transition);
+                border-top: 1px solid var(--border-color);
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навигация -->
+    <header>
+        <div class="container nav-container">
+            <a href="#home" class="logo">Musik</a>
+            <nav>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#about" class="nav-link">Атмосфера</a></li>
+                    <li><a href="#features" class="nav-link">Преимущества</a></li>
+                    <li><a href="#zones" class="nav-link">Игровые зоны</a></li>
+                    <li><a href="#faq" class="nav-link">FAQ</a></li>
+                    <li><a href="#contacts" class="nav-link">Контакты</a></li>
+                </ul>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Открыть меню">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Главная (Первый экран) -->
+    <section id="home" class="hero">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <h1>Игровой клуб <span>Musik</span></h1>
+                <p>Твое идеальное пространство для отдыха, киберспорта и классного времяпровождения в кругу друзей. Мощное железо, крутая атмосфера и новейшие игры.</p>
+                <div class="hero-actions">
+                    <a href="#contacts" class="btn">Посмотреть местоположение</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="cyber-badge">Play Hard</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- О проекте / Атмосфера -->
+    <section id="about">
+        <div class="container">
+            <div class="section-title">
+                <h2>Атмосфера проекта</h2>
+                <p>Больше чем просто клуб — место, где собирается единомышленники</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-card">
+                    <h3>Для студентов и молодежи</h3>
+                    <p>Доступные тарифы, комфортные лаунж-зоны для общения и мощные ПК для динамичных баталий после учебы.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Топовое железо</h3>
+                    <p>Современные видеокарты, высокая герцовка мониторов и профессиональная периферия для максимального погружения.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Приятное времяпровождение</h3>
+                    <p>Расслабленная обстановка, качественный звук, любимые треки и отличная компания для каждого гостя.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Преимущества -->
+    <section id="features" style="background: rgba(19, 27, 46, 0.4);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Почему выбирают Musik</h2>
+                <p>Наши ключевые особенности, создающие комфорт</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-number">01</div>
+                    <div class="feature-text">
+                        <h3>Никаких задержек</h3>
+                        <p>Высокоскоростное стабильное интернет-соединение с минимальным пингом для сетевых шутеров и стратегий.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-number">02</div>
+                    <div class="feature-text">
+                        <h3>Эргономика и комфорт</h3>
+                        <p>Удобные геймерские кресла премиум-класса позволяют проводить часы за любимыми играми без усталости.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-number">03</div>
+                    <div class="feature-text">
+                        <h3>Свежий плейлист</h3>
+                        <p>Фоновое музыкальное сопровождение задает правильный ритм и энергичное настроение на протяжении всего визита.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-number">04</div>
+                    <div class="feature-text">
+                        <h3>Отличная компания</h3>
+                        <p>Сообщество активных и увлеченных людей, готовых объединиться в команду для совместных побед.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Игровые зоны (Интерактив) -->
+    <section id="zones">
+        <div class="container">
+            <div class="section-title">
+                <h2>Наши зоны</h2>
+                <p>Выберите подходящий формат для отдыха</p>
+            </div>
+            <div class="zones-container">
+                <div class="zones-tabs" role="tablist">
+                    <button class="zone-tab active" data-target="zone-pc" role="tab">General PC</button>
+                    <button class="zone-tab" data-target="zone-pro" role="tab">PRO Arena</button>
+                    <button class="zone-tab" data-target="zone-lounge" role="tab">Chill Lounge</button>
+                </div>
+                <div class="zone-content">
+                    <div id="zone-pc" class="zone-panel active" role="tabpanel">
+                        <h3>General PC Zone</h3>
+                        <p>Основной зал с мощными игровыми компьютерами для ежедневных сессий, одиночных прохождений и командных матчей.</p>
+                        <ul class="zone-features">
+                            <li>Мощные видеокарты</li>
+                            <li>Мониторы 240Hz</li>
+                            <li>Механические клавиатуры</li>
+                            <li>Удобные кресла</li>
+                        </ul>
+                    </div>
+                    <div id="zone-pro" class="zone-panel" role="tabpanel">
+                        <h3>PRO Arena</h3>
+                        <p>Изолированная зона повышенной комфортности с топовым железом для киберспортсменов и серьезных турниров.</p>
+                        <ul class="zone-features">
+                            <li>Максимальная производительность</li>
+                            <li>Премиум периферия</li>
+                            <li>Шумоизоляция</li>
+                            <li>Идеально для турниров</li>
+                        </ul>
+                    </div>
+                    <div id="zone-lounge" class="zone-panel" role="tabpanel">
+                        <h3>Chill Lounge</h3>
+                        <p>Уютное пространство для отдыха между катками, общения с друзьями и прослушивания музыки.</p>
+                        <ul class="zone-features">
+                            <li>Мягкие диваны</li>
+                            <li>Большие экраны</li>
+                            <li>Приятная музыка</li>
+                            <li>Расслабленная атмосфера</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" style="background: rgba(19, 27, 46, 0.4);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Частые вопросы</h2>
+                <p>Всё, что нужно знать перед визитом</p>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question">Нужно ли бронировать места заранее?</button>
+                    <div class="faq-answer">
+                        <p>Бронирование не является обязательным, однако в вечернее время и в выходные дни свободных мест может не оказаться. Лучше планировать визит заранее.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Какая возрастная категория допускается в клуб?</button>
+                    <div class="faq-answer">
+                        <p>Клуб открыт для всех совершеннолетних посетителей, а также для студентов и молодежи. Для несовершеннолетних действуют стандартные правила ночного пребывания.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Можно ли приходить со своими девайсами?</button>
+                    <div class="faq-answer">
+                        <p>Да, вы можете без проблем подключить свои наушники, мышку или клавиатуру к игровым станциям.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты / Местоположение -->
+    <section id="contacts">
+        <div class="container">
+            <div class="section-title">
+                <h2>Местоположение</h2>
+                <p>Ждем вас каждый день в центре города</p>
+            </div>
+            <div class="contacts-grid">
+                <div class="contacts-info">
+                    <h3>Как нас найти</h3>
+                    <p>Клуб расположен в удобной локации с развитой транспортной развязкой и парковкой для гостей.</p>
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <span>Адрес:</span> Центральный район, ул. Молодёжная, 15
+                        </div>
+                        <div class="contact-item">
+                            <span>Режим работы:</span> Круглосуточно, 24/7
+                        </div>
+                    </div>
+                    <a href="#home" class="btn btn-secondary">Наверх страницы</a>
+                </div>
+                <div class="map-mockup">
+                    <div class="map-visual-center">
+                        <h4>Игровой клуб Musik</h4>
+                        <p>Интерактивная карта местности</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Проект «Musik». Все права защищены. Демонстрационный ресурс.</p>
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Мобильное меню
+            const hamburger = document.getElementById('hamburger');
+            const navMenu = document.getElementById('navMenu');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                });
+            });
+
+            // Интерактивные вкладки зон клуба
+            const tabs = document.querySelectorAll('.zone-tab');
+            const panels = document.querySelectorAll('.zone-panel');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.getAttribute('data-target');
+
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active'));
+
+                    tab.classList.add('active');
+                    const targetPanel = document.getElementById(targetId);
+                    if (targetPanel) {
+                        targetPanel.classList.add('active');
+                    }
+                });
+            });
+
+            // Интерактивный FAQ (аккордеон)
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            faqItems.forEach(item => {
+                const questionBtn = item.querySelector('.faq-question');
+                questionBtn.addEventListener('click', () => {
+                    const isActive = item.classList.contains('active');
+                    
+                    faqItems.forEach(i => i.classList.remove('active'));
+                    
+                    if (!isActive) {
+                        item.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
